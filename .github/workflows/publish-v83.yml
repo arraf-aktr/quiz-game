@@ -1,0 +1,15 @@
+name: publish-v83
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  rel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create v83 release with apk and mark latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create v83 dist/quiz-v83.apk --title "v83" --notes-file NOTES.md --latest
