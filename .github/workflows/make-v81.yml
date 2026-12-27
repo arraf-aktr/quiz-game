@@ -1,0 +1,17 @@
+name: make-v81-release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  rel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create release v81 and upload assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view v81 >/dev/null 2>&1 || gh release create v81 --title "v81" --notes "نسخة v81 من تطبيق أسئلة وأجوبة."
+          gh release upload v81 dist/quiz-v81.apk dist/QuizGame-PC.zip --clobber
