@@ -1,0 +1,15 @@
+name: upload-apk-asset
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload APK to release v80
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload v80 dist/quiz-v80.apk --clobber
