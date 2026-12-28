@@ -1,0 +1,16 @@
+name: release v88
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  rel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: create v88 with patch asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v88 quiz-v88.apk quiz-87-to-88.xpd --title "v88" --notes "نسخة فيها التحديث بالباتش."
