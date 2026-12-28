@@ -1,0 +1,16 @@
+name: release v86
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  rel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: create v86
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v86 quiz-v86.apk --title "v86" --notes "المتجر بقى يوضّح أي لعبة جاهزة للتنزيل وأي لسه تحت الإنشاء."
