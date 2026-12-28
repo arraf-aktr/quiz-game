@@ -1,0 +1,16 @@
+name: release v87
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  rel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: create v87 with patch asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v87 quiz-v87.apk quiz-86b-to-87.xpd --title "v87" --notes "المتجر «برامجنا» + كل الزراير بقت كبيرة + تسجيل الألعاب اللي الناس بتطلبها"
