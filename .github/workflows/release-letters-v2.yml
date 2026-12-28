@@ -1,0 +1,21 @@
+name: release letters v2
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  rel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: create or reuse release, upload asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          gh release view letters-v2 >/dev/null 2>&1 || gh release create letters-v2 --title "letters v2" --notes "نسخة جديدة."
+          gh release upload letters-v2 letters-v2.apk --clobber
+          echo "upload rc=$?"
+          gh release edit letters-v2 --draft=false || true
+          gh api "repos/${{ github.repository }}/releases/tags/letters-v2" --jq '{tag: .tag_name, draft: .draft, assets: [.assets[] | {name, size, state}]}'
