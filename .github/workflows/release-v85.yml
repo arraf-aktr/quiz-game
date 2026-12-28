@@ -1,0 +1,18 @@
+name: release v85
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  rel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: create v85 and update latest alias
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v85 quiz-v85.apk --title "v85" --notes "المتجر «برامجنا» بأيقونات حقيقية + كل الزراير الكبيرة + ١٠ ألعاب"
+          gh release upload v85 quiz-latest.apk
+          gh release upload v84 quiz-latest.apk --clobber
