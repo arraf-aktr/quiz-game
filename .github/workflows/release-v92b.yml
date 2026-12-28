@@ -1,0 +1,21 @@
+name: release v92 retry
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  rel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ensure release exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view v92 >/dev/null 2>&1 || gh release create v92 --title "v92" --notes "نسخة جديدة."
+      - name: upload asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload v92 quiz-v92.apk --clobber
