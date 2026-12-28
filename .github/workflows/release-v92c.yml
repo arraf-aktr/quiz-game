@@ -1,4 +1,4 @@
-name: release v92 publish
+name: release v92 diag
 on:
   push:
     branches: [main]
@@ -14,24 +14,27 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh run cancel 52299239154 || true
-      - name: diagnose
+      - name: diag and act
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          echo "--- release list ---"
-          gh release list --limit 6 || true
-          echo "--- view v92 ---"
-          gh release view v92 || true
-          echo "--- api drafts ---"
-          gh api "repos/${{ github.repository }}/releases?per_page=6" --jq '.[] | {tag_name, draft, assets: [.assets[].name]}' || true
-      - name: create or upload
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          exec > "$GITHUB_WORKSPACE/diag.txt" 2>&1
+          set +e
+          echo "== auth =="; gh auth status
+          echo "== repo =="; echo "${{ github.repository }}"
+          echo "== list =="; gh release list --limit 6
+          echo "== view v92 =="; gh release view v92
+          echo "== api releases =="; gh api "repos/${{ github.repository }}/releases?per_page=6" --jq '.[] | {tag_name, draft, assets: [.assets[].name]}'
+          echo "== create =="; gh release create v92 --title "v92" --notes "نسخة جديدة."; echo "rc=$?"
+          echo "== upload =="; gh release upload v92 quiz-v92.apk --clobber; echo "rc=$?"
+          echo "== verify =="; gh api "repos/${{ github.repository }}/releases/tags/v92" --jq '{tag: .tag_name, draft: .draft, assets: [.assets[] | {name, size, state}]}'
+          echo "== end =="
+      - name: publish diag
         run: |
-          gh release view v92 >/dev/null 2>&1 || gh release create v92 --title "v92" --notes "نسخة جديدة."
-          gh release upload v92 quiz-v92.apk --clobber
-          gh release edit v92 --draft=false || true
-      - name: verify
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh api "repos/${{ github.repository }}/releases/tags/v92" --jq '{tag: .tag_name, draft: .draft, assets: [.assets[] | {name, size, state}]}'
+          mkdir -p diag && cp diag.txt diag/last.txt
+          git config user.email bot@example.com
+          git config user.name bot
+          git checkout -q -b diag
+          git add -f diag/last.txt
+          git commit -qm "diag"
+          git push -f origin diag
